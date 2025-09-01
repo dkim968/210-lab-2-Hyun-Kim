@@ -1,0 +1,235 @@
+/******************************************************************************
+//Description: Assignment - 8
+//Author: Hyun Kim
+//COMSC 165 Section 5098
+// There are more projects that I have done but I cannot find them sir
+*******************************************************************************/
+
+#include <iostream>
+#include <fstream>
+#include <cstring>
+using namespace std;
+
+//PART 1 ENCRYPTION & DECRYPTION FUNCTIONS ---
+
+void encryptFile(const char* inputFile, const char* outputFile) {
+    ifstream in(inputFile);
+    ofstream out(outputFile);
+    char ch;
+
+    if (!in || !out) {
+        cout << "Error opening file.\n";
+        exit(1);
+    }
+
+    while (in.get(ch)) {
+        ch = ch + 10;
+        out.put(ch);
+    }
+
+    in.close();
+    out.close();
+}
+
+void decryptFile(const char* inputFile, const char* outputFile) {
+    ifstream in(inputFile);
+    ofstream out(outputFile);
+    char ch;
+
+    if (!in || !out) {
+        cout << "Error opening file.\n";
+        exit(1);
+    }
+
+    cout << "\nDecrypted File Contents:\n";
+    while (in.get(ch)) {
+        ch = ch - 10;
+        out.put(ch);
+        cout << ch;
+    }
+
+    in.close();
+    out.close();
+}
+
+//PART 2 INVENTORY BINARY FILE MANAGEMENT ---
+
+const int SIZE = 81;
+const int NUM_ITEMS = 5;
+
+struct Costco {
+    char name[SIZE];
+    int quantity;
+    double wholesale;
+    double retail;
+};
+
+int displaymenu();
+void addrecord();
+void displayall();
+void displayrecord();
+void changerecord();
+void report();
+void displayitem(const Costco &);
+void getitem(Costco &);
+void loadData();
+
+Costco inventory[100];
+int count = 0;
+
+int main() {
+    loadData();
+    int choice;
+
+    choice = displaymenu();
+    while (choice != 6) {
+        switch (choice) {
+            case 1: displayall(); break;
+            case 2: displayrecord(); break;
+            case 3: changerecord(); break;
+            case 4: addrecord(); break;
+            case 5: report(); break;
+            default: if (choice != 6) cout << "Wrong choice" << endl;
+        }
+        choice = displaymenu();
+    }
+
+    cout << "Thank you for using this program." << endl;
+    return 0;
+}
+
+int displaymenu() {
+    int choice;
+    string menu = "\n\n1- display all,\t        2- display a record\n3- change record,\t4- add a record\n5- prepare report,\t6- exit\n\n";
+    cout << menu;
+    cin >> choice;
+    return choice;
+}
+
+void loadData() {
+    strcpy(inventory[0].name, "watermelons");
+    inventory[0].quantity = 200;
+    inventory[0].wholesale = 2;
+    inventory[0].retail = 3;
+
+    strcpy(inventory[1].name, "apples");
+    inventory[1].quantity = 150;
+    inventory[1].wholesale = 1.5;
+    inventory[1].retail = 2.5;
+
+    strcpy(inventory[2].name, "bananas");
+    inventory[2].quantity = 180;
+    inventory[2].wholesale = 1.2;
+    inventory[2].retail = 2.0;
+
+    strcpy(inventory[3].name, "oranges");
+    inventory[3].quantity = 90;
+    inventory[3].wholesale = 2.5;
+    inventory[3].retail = 4.0;
+
+    strcpy(inventory[4].name, "pears");
+    inventory[4].quantity = 75;
+    inventory[4].wholesale = 1.8;
+    inventory[4].retail = 3.0;
+
+    count = NUM_ITEMS;
+}
+
+void getitem(Costco & newitem) {
+    cout << "Enter new item name: ";
+    cin >> newitem.name;
+    do {
+        cout << "Enter the new item quantity: ";
+        cin >> newitem.quantity;
+    } while (newitem.quantity < 0);
+
+    do {
+        cout << "Enter the new item wholesale price: ";
+        cin >> newitem.wholesale;
+    } while (newitem.wholesale < 0);
+
+    do {
+        cout << "Enter the new item retail price: ";
+        cin >> newitem.retail;
+    } while (newitem.retail < 0);
+}
+
+void displayitem(const Costco & c) {
+    cout << "---------------------------------\n";
+    cout << "Item name:\t" << c.name << endl;
+    cout << "Quantity:\t" << c.quantity << endl;
+    cout << "Wholesale cost:\t$" << c.wholesale << endl;
+    cout << "Retail cost:\t$" << c.retail << endl;
+    cout << "---------------------------------\n";
+}
+
+void addrecord() {
+    if (count >= 100) {
+        cout << "Inventory full.\n";
+        return;
+    }
+    getitem(inventory[count]);
+    count++;
+}
+
+void displayall() {
+    cout << "\nDisplaying all records:\n";
+    for (int i = 0; i < count; i++) {
+        displayitem(inventory[i]);
+    }
+}
+
+void displayrecord() {
+    char todisplay[SIZE];
+    cout << "\nEnter the name or starting letters of the record you would like to view:\n";
+    cin >> todisplay;
+
+    bool found = false;
+    for (int i = 0; i < count; i++) {
+        if (strncmp(inventory[i].name, todisplay, strlen(todisplay)) == 0) {
+            cout << "\nRecord found:\n";
+            displayitem(inventory[i]);
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        cout << "\nItem not in the inventory.\n";
+    }
+}
+
+void changerecord() {
+    char olditem[SIZE];
+    cout << "Enter the name of the record you would like to replace: ";
+    cin >> olditem;
+
+    bool found = false;
+    for (int i = 0; i < count; i++) {
+        if (strncmp(inventory[i].name, olditem, strlen(olditem)) == 0) {
+            getitem(inventory[i]);
+            found = true;
+            break;
+        }
+    }
+
+    if (!found)
+        cout << "Item not found\n";
+}
+
+void report() {
+    double total_quantity = 0, total_wholesale = 0, total_retail = 0;
+
+    for (int i = 0; i < count; i++) {
+        total_quantity += inventory[i].quantity;
+        total_wholesale += inventory[i].wholesale;
+        total_retail += inventory[i].retail;
+    }
+
+    cout << "\n\nREPORT\n";
+    cout << "--------------------------\n";
+    cout << "Total quantity: " << total_quantity << endl;
+    cout << "Total wholesale value: $" << total_wholesale << endl;
+    cout << "Total retail value: $" << total_retail << endl;
+    cout << "--------------------------\n";
+}
+
